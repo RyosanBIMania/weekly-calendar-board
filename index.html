@@ -43,10 +43,10 @@ html,body{height:100%;overflow:hidden;color:var(--text);
 .top{display:flex;align-items:center;gap:1.3em;padding:.1em .5em .3em;flex:none;min-width:0}
 .clock{font-size:3em;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em;
   background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.today-box{display:flex;align-items:baseline;gap:.6em;flex:none}
+.today-box{display:flex;align-items:baseline;gap:.6em;flex:none;white-space:nowrap}
 .today-date{font-size:2.1em;font-weight:800;line-height:1.05;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .today-dow{font-size:.9em;color:var(--sub);font-weight:600;letter-spacing:.15em}
-.next{flex:1;min-width:0;display:flex;align-items:center;gap:.7em;padding:.55em 1em;border-radius:999px;
+.next{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;gap:.7em;padding:.55em 1em;border-radius:999px;
   background:var(--glass);border:1px solid var(--glass-line)}
 .next[hidden]{display:none}
 .next-tag{flex:none;font-size:.75em;font-weight:700;color:var(--on-gold);background:var(--gold);border-radius:999px;padding:.2em .8em;letter-spacing:.08em}
@@ -54,6 +54,13 @@ html,body{height:100%;overflow:hidden;color:var(--text);
 .next-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .next-in{flex:none;color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
 .spacer{flex:1}
+.nav,.seg{display:flex;flex:none;border:1px solid var(--glass-line);border-radius:999px;background:var(--glass);overflow:hidden}
+.nav-btn,.seg-btn{min-height:44px;min-width:44px;padding:0 .9em;border:none;background:none;color:var(--text);font-size:1em;font-weight:700}
+.nav-btn{font-size:1.3em;line-height:1}
+.nav-today{font-size:.85em;border-left:1px solid var(--glass-line);border-right:1px solid var(--glass-line)}
+.nav-today.away{background:var(--gold);color:var(--on-gold)}
+.seg-btn{font-size:.85em;color:var(--sub)}
+.seg-btn.on{background:var(--gold);color:var(--on-gold)}
 .legend{display:flex;gap:.5em;align-items:center;flex:none}
 .legend-item{display:flex;align-items:center;gap:.45em;padding:.3em .8em;border-radius:999px;background:var(--glass);border:1px solid var(--glass-line);font-size:.85em;font-weight:600;white-space:nowrap}
 .dot{width:.75em;height:.75em;border-radius:50%;flex:none;box-shadow:0 0 .6em var(--c)}
@@ -64,6 +71,8 @@ html,body{height:100%;overflow:hidden;color:var(--text);
 .gear{background:none;border:none;color:var(--faint);font-size:1.3em;min-width:44px;min-height:44px;flex:none}
 
 /* ---- 週（8:00〜22:00 の時間割） ---- */
+.week[hidden],.month[hidden]{display:none}
+.week.plain{grid-template-columns:2.7em repeat(7,minmax(0,1fr))}
 .week{flex:1;min-height:0;display:grid;grid-template-columns:2.7em 1.2fr repeat(6,minmax(0,1fr));
   grid-template-rows:auto auto minmax(0,1fr);column-gap:var(--gap)}
 .axis,.day{grid-row:1 / 4;display:grid;grid-template-rows:subgrid;min-height:0;min-width:0}
@@ -76,7 +85,7 @@ html,body{height:100%;overflow:hidden;color:var(--text);
 .day-head{display:flex;align-items:baseline;gap:.45em;padding:.6em .8em .1em}
 .day-date{font-size:2.1em;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .day.today .day-date{font-size:2.6em}
-.day-month{font-size:.9em;color:var(--sub);font-weight:700}
+.day-month{white-space:nowrap;font-size:.9em;color:var(--sub);font-weight:700}
 .day-dow{font-size:1em;font-weight:700;color:var(--sub)}
 .day-badge{margin-left:auto;font-size:.72em;font-weight:800;letter-spacing:.1em;padding:.25em .8em;border-radius:999px;align-self:center}
 .day.today .day-badge{background:var(--gold);color:var(--on-gold)}
@@ -112,6 +121,26 @@ html,body{height:100%;overflow:hidden;color:var(--text);
 .nowline{position:absolute;left:-.4em;right:-.4em;height:2px;background:var(--gold);box-shadow:0 0 .6em var(--gold);z-index:3}
 .nowline::before{content:"";position:absolute;left:0;top:-.28em;width:.6em;height:.6em;border-radius:50%;background:var(--gold)}
 
+/* ---- 月の表示 ---- */
+.month{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(var(--rows,6),minmax(0,1fr));gap:6px}
+.m-dow{text-align:center;font-size:.8em;font-weight:700;color:var(--sub);padding:.1em 0}
+.m-dow.sun{color:var(--red)} .m-dow.sat{color:var(--blue)}
+.m-cell{background:var(--glass);border:1px solid var(--glass-line);border-radius:14px;padding:.3em .4em;min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;gap:.15em}
+.m-cell.out{opacity:.42}
+.m-cell.today{background:linear-gradient(180deg,var(--gold-soft),var(--gold-faint));border-color:var(--gold-line)}
+.m-head{display:flex;align-items:baseline;gap:.4em;flex:none}
+.m-date{font-size:1.15em;font-weight:800;font-variant-numeric:tabular-nums}
+.m-cell.today .m-date{background:var(--gold);color:var(--on-gold);border-radius:999px;padding:0 .5em}
+.m-cell.sun .m-date,.m-cell.hol .m-date{color:var(--red)} .m-cell.sat .m-date{color:var(--blue)}
+.m-cell.today .m-date{color:var(--on-gold)}
+.m-hol{font-size:.65em;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-ev{flex:none;font-size:.76em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:6px;padding:.05em .4em;
+  border-left:.3em solid var(--c);background:var(--ev-base);background:color-mix(in srgb,var(--c) var(--ev-mix),var(--ev-base))}
+.m-ev.allday{background:var(--c);color:var(--on,#fff);border-left-color:transparent}
+.m-ev.past{opacity:.45}
+.m-ev b{font-weight:700;opacity:.8;margin-right:.3em;font-variant-numeric:tabular-nums}
+.m-more{flex:none;font-size:.7em;color:var(--sub);font-weight:700;padding-left:.4em}
+
 /* ---- 夜の減光・設定 ---- */
 .dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 2s}
 .dim.on{opacity:.6}
@@ -144,6 +173,15 @@ html,body{height:100%;overflow:hidden;color:var(--text);
 <div id="app">
   <div class="top">
     <div class="today-box"><div class="today-date" id="todayDate"></div><div class="today-dow" id="todayDow"></div></div>
+    <div class="nav">
+      <button class="nav-btn" id="prevBtn" aria-label="前へ">‹</button>
+      <button class="nav-btn nav-today" id="todayBtn">今日</button>
+      <button class="nav-btn" id="nextBtn" aria-label="次へ">›</button>
+    </div>
+    <div class="seg" id="viewSeg">
+      <button class="seg-btn" data-view="week">週</button>
+      <button class="seg-btn" data-view="month">月</button>
+    </div>
     <div class="next" id="next" hidden></div>
     <div class="spacer" id="spacer"></div>
     <div class="legend" id="legend"></div>
@@ -152,6 +190,7 @@ html,body{height:100%;overflow:hidden;color:var(--text);
     <button class="gear" id="gearBtn" aria-label="設定">⚙</button>
   </div>
   <div class="week" id="week"></div>
+  <div class="month" id="month" hidden></div>
 </div>
 <div class="dim" id="dim"></div>
 <div class="panel" id="panel" hidden>
@@ -186,17 +225,22 @@ const SYNC_MS = 60 * 1000;          // 同期の間隔（1分）
 const STALE_MS = 5 * 60 * 1000;     // これ以上つながらなければ色を変えて知らせる
 const FETCH_TIMEOUT_MS = 25 * 1000;
 const VERSION_CHECK_MS = 10 * 60 * 1000;
+const RETURN_MS = 3 * 60 * 1000;    // 前後の週・月を見たあと、さわらなければ今の表示に戻るまでの時間
 const DIM_FROM = 23, DIM_TO = 6;    // 夜に暗くする時間帯（23時〜6時）
 const GRID_FROM = 8, GRID_TO = 22; // 時間割に出す時間帯（8:00〜22:00 で固定）
 const PRIMARY_LABEL = '共通';       // アカウント本体のカレンダーの表示名
 const JST = 9 * 3600 * 1000;
 const DAY = 24 * 3600 * 1000;
 const DOW = ['日','月','火','水','木','金','土'];
-const LS_CFG = 'wcb_cfg', LS_DATA = 'wcb_data', LS_COLORS = 'wcb_colors', LS_THEME = 'wcb_theme';
+const LS_CFG = 'wcb_cfg', LS_DATA = 'wcb_data', LS_COLORS = 'wcb_colors', LS_THEME = 'wcb_theme', LS_VIEW = 'wcb_view';
 const DEMO = new URLSearchParams(location.search).has('demo');
 
 // ===== 状態 =====
-const state = { cfg: null, data: null, colors: {}, lastOk: 0, lastError: '', busy: false };
+const state = { cfg: null, data: null, colors: {}, lastOk: 0, lastError: '', busy: false, again: false,
+  view: 'week',   // 'week' か 'month'
+  shift: 0,       // 週の表示: 今日から何日ずらすか（±7ずつ）
+  mshift: 0,      // 月の表示: 今月から何か月ずらすか
+  touched: 0, oldRelay: false };
 
 const $ = id => document.getElementById(id);
 function escapeHtml(s){
@@ -216,6 +260,21 @@ function textOn(hex){
 function jst(ms){ const d = new Date(ms + JST); return { y:d.getUTCFullYear(), m:d.getUTCMonth(), d:d.getUTCDate(), h:d.getUTCHours(), mi:d.getUTCMinutes(), dow:d.getUTCDay() }; }
 function jstDayStart(ms){ const p = jst(ms); return Date.UTC(p.y, p.m, p.d) - JST; }
 function dateStrToMs(s){ const a = s.split('-').map(Number); return Date.UTC(a[0], a[1]-1, a[2]) - JST; }
+function ymdStr(ms){ const p = jst(ms); return p.y + '-' + String(p.m+1).padStart(2,'0') + '-' + String(p.d).padStart(2,'0'); }
+// いま表示する範囲（開始の時刻と日数）
+function viewRange(now){
+  const today = jstDayStart(now);
+  if (state.view === 'month') {
+    const p = jst(now);
+    const first = Date.UTC(p.y, p.m + state.mshift, 1) - JST;
+    const fp = jst(first);
+    const start = first - fp.dow * DAY;
+    const last = Date.UTC(fp.y, fp.m + 1, 0) - JST;
+    const rows = Math.ceil((Math.round((last - start) / DAY) + 1) / 7);
+    return { start: start, days: rows * 7, rows: rows, y: fp.y, m: fp.m, today: today };
+  }
+  return { start: today + state.shift * DAY, days: DAYS, today: today };
+}
 function hhmm(ms){ const p = jst(ms); return p.h + ':' + String(p.mi).padStart(2,'0'); }
 function evRange(ev){
   let s, e;
@@ -249,7 +308,7 @@ function readSetupLink(){
 
 // ===== 同期 =====
 async function sync(){
-  if (state.busy) return;
+  if (state.busy) { state.again = true; return; }
   if (DEMO) { state.data = demoData(); state.lastOk = Date.now(); render(); return; }
   if (!state.cfg || !state.cfg.url) { render(); return; }
   state.busy = true;
@@ -257,12 +316,15 @@ async function sync(){
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
     const sep = state.cfg.url.includes('?') ? '&' : '?';
-    const res = await fetch(state.cfg.url + sep + 'token=' + encodeURIComponent(state.cfg.token) + '&_=' + Date.now(),
+    const range = viewRange(Date.now());
+    const res = await fetch(state.cfg.url + sep + 'token=' + encodeURIComponent(state.cfg.token) +
+      '&from=' + ymdStr(range.start) + '&days=' + range.days + '&_=' + Date.now(),
       { cache: 'no-store', redirect: 'follow', signal: ctrl.signal });
     const body = await res.json();
     if (!body || !body.ok) throw new Error(body && body.error ? body.error : 'bad response');
     const data = { calendars: body.calendars || [], events: body.events || [] };
     state.data = data;
+    state.oldRelay = !body.from && (range.days !== DAYS || state.shift !== 0);
     state.lastOk = Date.now();
     state.lastError = '';
     localStorage.setItem(LS_DATA, JSON.stringify({ data: data, lastOk: state.lastOk }));
@@ -277,6 +339,7 @@ async function sync(){
     clearTimeout(timer);
     state.busy = false;
     render();
+    if (state.again) { state.again = false; sync(); }
   }
 }
 
@@ -284,8 +347,24 @@ async function sync(){
 function render(){
   const now = Date.now();
   const p = jst(now);
-  $('todayDate').textContent = (p.m+1) + '月' + p.d + '日';
-  $('todayDow').textContent = DOW[p.dow] + '曜日';
+  const range = viewRange(now);
+  const away = state.view === 'month' ? state.mshift !== 0 : state.shift !== 0;
+  if (state.view === 'month') {
+    $('todayDate').textContent = range.y + '年' + (range.m+1) + '月';
+    $('todayDow').textContent = '';
+  } else if (away) {
+    const a = jst(range.start), b = jst(range.start + (DAYS-1) * DAY);
+    $('todayDate').textContent = (a.m+1) + '/' + a.d + ' – ' + (b.m+1) + '/' + b.d;
+    $('todayDow').textContent = '';
+  } else {
+    $('todayDate').textContent = (p.m+1) + '月' + p.d + '日';
+    $('todayDow').textContent = DOW[p.dow] + '曜日';
+  }
+  $('todayBtn').classList.toggle('away', away);
+  document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('on', b.dataset.view === state.view));
+  $('week').hidden = state.view !== 'week';
+  $('month').hidden = state.view !== 'month';
+  $('week').classList.toggle('plain', state.shift !== 0);
   $('dim').classList.toggle('on', DIM_FROM > DIM_TO ? (p.h >= DIM_FROM || p.h < DIM_TO) : (p.h >= DIM_FROM && p.h < DIM_TO));
   renderSync(now);
 
@@ -298,8 +377,9 @@ function render(){
   }).join('');
 
   renderNext(now, data);
+  if (state.view === 'month') { renderMonth(now, range, data); return; }
 
-  const day0 = jstDayStart(now);
+  const day0 = range.start;
   const hours = GRID_TO - GRID_FROM, span = hours * 3600000;
   const pct = v => (v * 100).toFixed(3) + '%';
   let html = '<div class="axis"><div></div><div></div><div class="axis-grid">';
@@ -331,15 +411,16 @@ function render(){
     layoutOverlaps(timed);
 
     const cls = ['day'];
-    if (i === 0) cls.push('today');
-    if (i === 1) cls.push('tomorrow');
+    const isToday = ds === range.today, isTomorrow = ds === range.today + DAY;
+    if (isToday) cls.push('today');
+    if (isTomorrow) cls.push('tomorrow');
     if (dp.dow === 6) cls.push('sat');
     if (dp.dow === 0) cls.push('sun');
     if (hols.length) cls.push('hol');
     html += '<div class="' + cls.join(' ') + '"><div class="day-top"><div class="day-head">' +
-      (dp.d === 1 ? '<span class="day-month">' + (dp.m+1) + '月</span>' : '') +
+      (dp.d === 1 || (i === 0 && state.shift !== 0) ? '<span class="day-month">' + (dp.m+1) + '月</span>' : '') +
       '<span class="day-date">' + dp.d + '</span><span class="day-dow">' + DOW[dp.dow] + '</span>' +
-      (i === 0 ? '<span class="day-badge">今日</span>' : (i === 1 ? '<span class="day-badge">明日</span>' : '')) +
+      (isToday ? '<span class="day-badge">今日</span>' : (isTomorrow ? '<span class="day-badge">明日</span>' : '')) +
       '</div><div class="day-hol">' + escapeHtml(hols.join('・')) + '</div></div><div class="allday">';
     for (const it of chips) {
       const color = calColor(it.cal);
@@ -363,10 +444,62 @@ function render(){
         '<div class="ev-title">' + escapeHtml(it.ev.title) + '</div>' +
         (it.ev.location && mins >= 120 ? '<div class="ev-loc">' + escapeHtml(it.ev.location) + '</div>' : '') + '</div>';
     }
-    if (i === 0 && now >= gs && now <= ge) html += '<div class="nowline" style="top:' + pct((now - gs) / span) + '"></div>';
+    if (isToday && now >= gs && now <= ge) html += '<div class="nowline" style="top:' + pct((now - gs) / span) + '"></div>';
     html += '</div></div>';
   }
   $('week').innerHTML = html;
+}
+
+// 月の表示
+function renderMonth(now, range, data){
+  const cals = data.calendars;
+  let html = '';
+  for (let d = 0; d < 7; d++) html += '<div class="m-dow' + (d === 0 ? ' sun' : (d === 6 ? ' sat' : '')) + '">' + DOW[d] + '</div>';
+  for (let i = 0; i < range.days; i++) {
+    const ds = range.start + i * DAY, de = ds + DAY;
+    const dp = jst(ds);
+    const items = [], hols = [];
+    for (const ev of data.events) {
+      const cal = cals[ev.cal] || {};
+      const r = evRange(ev);
+      if (!r || !(r.s < de && r.e > ds)) continue;
+      if (cal.holiday) { hols.push(ev.title); continue; }
+      items.push({ ev: ev, cal: cal, s: r.s, e: r.e, allDay: ev.allDay || (r.s <= ds && r.e >= de) });
+    }
+    items.sort((a, b) => (b.allDay - a.allDay) || (a.s - b.s));
+    const cls = ['m-cell'];
+    if (dp.m !== range.m) cls.push('out');
+    if (ds === range.today) cls.push('today');
+    if (dp.dow === 0) cls.push('sun');
+    if (dp.dow === 6) cls.push('sat');
+    if (hols.length) cls.push('hol');
+    html += '<div class="' + cls.join(' ') + '" data-day="' + ds + '"><div class="m-head"><span class="m-date">' + (dp.d === 1 ? (dp.m+1) + '/' : '') + dp.d + '</span>' +
+      '<span class="m-hol">' + escapeHtml(hols.join('・')) + '</span></div>';
+    for (const it of items) {
+      const color = calColor(it.cal);
+      if (it.allDay) html += '<div class="m-ev allday" style="--c:' + color + ';--on:' + textOn(color) + '">' + escapeHtml(it.ev.title) + '</div>';
+      else html += '<div class="m-ev' + (it.e <= now ? ' past' : '') + '" style="--c:' + color + '"><b>' + (it.s >= ds ? hhmm(it.s) : '') + '</b>' + escapeHtml(it.ev.title) + '</div>';
+    }
+    html += '</div>';
+  }
+  const box = $('month');
+  box.style.setProperty('--rows', range.rows);
+  box.innerHTML = html;
+  // マスに収まらない分は「＋◯件」にまとめる
+  box.querySelectorAll('.m-cell').forEach(cell => {
+    if (cell.scrollHeight <= cell.clientHeight + 1) return;
+    const more = document.createElement('div');
+    more.className = 'm-more';
+    cell.appendChild(more);
+    let hidden = 0;
+    while (cell.scrollHeight > cell.clientHeight + 1) {
+      const evs = cell.querySelectorAll('.m-ev');
+      if (!evs.length) break;
+      evs[evs.length - 1].remove();
+      hidden++;
+      more.textContent = '＋' + hidden + '件';
+    }
+  });
 }
 
 // 時間が重なる予定を横に並べる（col=何列目、n=その固まりの列数）
@@ -395,7 +528,7 @@ function renderNext(now, data){
     if (!r || r.s <= now) continue;
     if (!best || r.s < best.s) best = { ev: ev, cal: cal, s: r.s };
   }
-  if (!best) { box.hidden = true; $('spacer').hidden = false; return; }
+  if (!best || state.view === 'month' || state.shift !== 0) { box.hidden = true; $('spacer').hidden = false; return; }
   const dayDiff = Math.round((jstDayStart(best.s) - jstDayStart(now)) / DAY);
   const mins = Math.round((best.s - now) / 60000);
   const when = dayDiff === 0 ? '' : (dayDiff === 1 ? '明日 ' : (jst(best.s).m+1) + '/' + jst(best.s).d + '（' + DOW[jst(best.s).dow] + '）');
@@ -411,6 +544,7 @@ function renderSync(now){
   const el = $('sync');
   if (DEMO) { el.textContent = '見本の表示'; el.classList.remove('stale'); return; }
   if (!state.cfg || !state.cfg.url) { el.textContent = '設定がまだです'; el.classList.add('stale'); return; }
+  if (state.oldRelay) { el.textContent = '中継プログラムを新しい版に更新してください'; el.classList.add('stale'); return; }
   if (!state.lastOk) { el.textContent = state.lastError || '同期中…'; el.classList.toggle('stale', !!state.lastError); return; }
   const stale = now - state.lastOk > STALE_MS;
   el.textContent = (stale ? (state.lastError || 'つながりません') + '　' : '') + '同期 ' + hhmm(state.lastOk);
@@ -457,6 +591,49 @@ $('cfgSave').addEventListener('click', () => {
   $('panel').hidden = true;
   sync();
 });
+
+// ===== 前後の週・月、週と月の切り替え =====
+function go(dir){
+  if (dir === 0) { state.shift = 0; state.mshift = 0; }
+  else if (state.view === 'month') state.mshift += dir;
+  else state.shift += dir * 7;
+  state.touched = Date.now();
+  render(); sync();
+}
+function setView(v){
+  state.view = v === 'month' ? 'month' : 'week';
+  state.shift = 0; state.mshift = 0;
+  localStorage.setItem(LS_VIEW, state.view);
+  state.touched = Date.now();
+  render(); sync();
+}
+$('prevBtn').addEventListener('click', () => go(-1));
+$('nextBtn').addEventListener('click', () => go(1));
+$('todayBtn').addEventListener('click', () => go(0));
+$('viewSeg').addEventListener('click', e => { const b = e.target.closest('.seg-btn'); if (b) setView(b.dataset.view); });
+// 月の表示で日を押すと、その日から始まる週の表示に移る
+$('month').addEventListener('click', e => {
+  const cell = e.target.closest('.m-cell');
+  if (!cell) return;
+  state.view = 'week';
+  state.shift = Math.round((Number(cell.dataset.day) - jstDayStart(Date.now())) / DAY);
+  state.mshift = 0;
+  state.touched = Date.now();
+  render(); sync();
+});
+// 左右に払っても前後に動く
+let swipeX = null, swipeY = null;
+document.addEventListener('touchstart', e => { if (!$('panel').hidden) return; swipeX = e.touches[0].clientX; swipeY = e.touches[0].clientY; }, { passive: true });
+document.addEventListener('touchend', e => {
+  if (swipeX === null) return;
+  const dx = e.changedTouches[0].clientX - swipeX, dy = e.changedTouches[0].clientY - swipeY;
+  swipeX = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+}, { passive: true });
+// 前後を見たまま放っておいたら、今の週・今月に戻す
+function autoReturn(){
+  if ((state.shift !== 0 || state.mshift !== 0) && Date.now() - state.touched > RETURN_MS) { state.shift = 0; state.mshift = 0; render(); }
+}
 
 // ===== 画面の色合い（ダーク／ホワイト） =====
 function applyTheme(t){
@@ -547,13 +724,14 @@ function demoData(){
 
 // ===== 起動 =====
 loadLocal();
+state.view = localStorage.getItem(LS_VIEW) === 'month' ? 'month' : 'week';
 readSetupLink();
 render();
 if (!DEMO && (!state.cfg || !state.cfg.url)) openPanel();
 sync();
 keepAwake();
 checkVersion();
-setInterval(sync, SYNC_MS);
+setInterval(() => { autoReturn(); sync(); }, SYNC_MS);
 setInterval(checkVersion, VERSION_CHECK_MS);
 window.addEventListener('resize', render);
 </script>
