@@ -163,7 +163,12 @@ async function sync(){
     state.lastError = '';
     localStorage.setItem(LS_DATA, JSON.stringify({ data: data, lastOk: state.lastOk }));
   } catch (e) {
-    state.lastError = (e && e.message) || 'error';
+    const m = (e && e.message) || 'error';
+    if (m === 'unauthorized') state.lastError = '合言葉が違います';
+    else if (e && e.name === 'AbortError') state.lastError = '応答が遅すぎます';
+    else if (e && e.name === 'TypeError') state.lastError = '中継プログラムに届きません（URLか公開範囲）';
+    else if (e && e.name === 'SyntaxError') state.lastError = '中継プログラムの公開範囲が「全員」になっていません';
+    else state.lastError = 'エラー: ' + m.slice(0, 80);
   } finally {
     clearTimeout(timer);
     state.busy = false;
@@ -256,9 +261,9 @@ function renderSync(now){
   const el = $('sync');
   if (DEMO) { el.textContent = '見本の表示'; el.classList.remove('stale'); return; }
   if (!state.cfg || !state.cfg.url) { el.textContent = '設定がまだです'; el.classList.add('stale'); return; }
-  if (!state.lastOk) { el.textContent = state.lastError ? 'つながりません' : '同期中…'; el.classList.toggle('stale', !!state.lastError); return; }
+  if (!state.lastOk) { el.textContent = state.lastError || '同期中…'; el.classList.toggle('stale', !!state.lastError); return; }
   const stale = now - state.lastOk > STALE_MS;
-  el.textContent = (stale ? 'つながりません　' : '') + '最終同期 ' + hhmm(state.lastOk);
+  el.textContent = (stale ? (state.lastError || 'つながりません') + '　' : '') + '最終同期 ' + hhmm(state.lastOk);
   el.classList.toggle('stale', stale);
 }
 
